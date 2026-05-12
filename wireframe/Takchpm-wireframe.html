@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TakChPM Wireframe Prototype</title>
+<style>
+  :root{--bg:#f6f7fb;--card:#fff;--muted:#6b7280;--accent:#2563eb;--danger:#ef4444}
+  body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial; margin:0; background:var(--bg); color:#111}
+  header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;background:#fff;border-bottom:1px solid #e6e9ef}
+  .brand{font-weight:700;color:var(--accent)}
+  .controls{display:flex;gap:8px;align-items:center}
+  button{background:var(--accent);color:#fff;border:0;padding:8px 12px;border-radius:6px;cursor:pointer}
+  .secondary{background:#fff;color:var(--accent);border:1px solid #dbe4ff}
+  .container{display:flex;gap:20px;padding:20px}
+  .sidebar{width:220px;background:transparent}
+  .main{flex:1}
+  .tabs{display:flex;gap:8px;margin-bottom:12px}
+  .tab{padding:8px 12px;border-radius:8px;background:#fff;border:1px solid #eef2ff;cursor:pointer}
+  .layout{display:flex;gap:16px}
+  /* List view */
+  .list{background:var(--card);padding:12px;border-radius:8px;box-shadow:0 1px 0 rgba(16,24,40,0.03)}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px;text-align:left;border-bottom:1px solid #f1f5f9;font-size:14px}
+  th{color:var(--muted);font-weight:600}
+  .pill{padding:4px 8px;border-radius:999px;font-size:12px;background:#eef2ff;color:var(--accent);display:inline-block}
+  /* Kanban */
+  .kanban{display:flex;gap:12px;align-items:flex-start}
+  .col{width:280px;background:#f8fafc;padding:12px;border-radius:8px;min-height:220px}
+  .col h4{margin:0 0 8px 0;font-size:14px;color:var(--muted)}
+  .card{background:var(--card);padding:10px;border-radius:8px;margin-bottom:10px;cursor:grab;box-shadow:0 1px 0 rgba(16,24,40,0.03)}
+  .card .meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+  .avatar{width:28px;height:28px;border-radius:50%;background:#c7d2fe;display:inline-block;vertical-align:middle;margin-right:8px}
+  .card .title{font-weight:600;margin:6px 0}
+  .small{font-size:12px;color:var(--muted)}
+  /* Modal */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.35);display:none;align-items:center;justify-content:center}
+  .modal{width:520px;background:var(--card);padding:16px;border-radius:10px;box-shadow:0 10px 30px rgba(2,6,23,0.12)}
+  .form-row{display:flex;gap:8px;margin-bottom:10px}
+  .form-row input,.form-row select,textarea{flex:1;padding:8px;border:1px solid #e6eefc;border-radius:6px}
+  textarea{min-height:80px;resize:vertical}
+  .muted{color:var(--muted);font-size:13px}
+  .quick-edit{background:var(--card);padding:10px;border-radius:8px;position:absolute;right:24px;top:84px;width:320px;box-shadow:0 8px 24px rgba(2,6,23,0.08);display:none}
+  .flex{display:flex;gap:8px;align-items:center}
+  .footer{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+  .danger{background:var(--danger)}
+  @media(max-width:900px){.container{padding:12px}.col{width:220px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">TakChPM</div>
+  <div class="controls">
+    <div class="tabs">
+      <div class="tab" id="tab-kanban">Kanban</div>
+      <div class="tab" id="tab-list">List</div>
+    </div>
+    <button id="btn-create">Create Task</button>
+  </div>
+</header>
+
+<div class="container">
+  <aside class="sidebar">
+    <div class="list" style="padding:12px">
+      <div style="font-weight:700;margin-bottom:8px">Project</div>
+      <div class="muted">Acme Website Redesign</div>
+      <hr style="border:none;border-top:1px solid #eef2ff;margin:12px 0">
+      <div class="muted">Filters</div>
+      <div style="margin-top:8px"><span class="pill">All</span> <span class="pill">Overdue</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="view-kanban" class="layout">
+      <div class="kanban" id="kanban-board">
+        <div class="col" data-status="Backlog">
+          <h4>Backlog</h4>
+          <div class="dropzone"></div>
+        </div>
+        <div class="col" data-status="To Do">
+          <h4>To Do</h4>
+          <div class="dropzone"></div>
+        </div>
+        <div class="col" data-status="In Progress">
+          <h4>In Progress</h4>
+          <div class="dropzone"></div>
+        </div>
+        <div class="col" data-status="Review">
+          <h4>Review</h4>
+          <div class="dropzone"></div>
+        </div>
+        <div class="col" data-status="Done">
+          <h4>Done</h4>
+          <div class="dropzone"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-list" style="display:none">
+      <div class="list">
+        <table id="task-table">
+          <thead><tr><th>Title</th><th>Assignee</th><th>Status</th><th>Due Date</th><th>Priority</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal Create Task -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 style="margin:0 0 8px 0">Create Task</h3>
+    <div class="muted" style="margin-bottom:12px">Quickly capture a task and assign owner and dates</div>
+
+    <div class="form-row">
+      <input id="t-title" placeholder="Task title" />
+    </div>
+    <div class="form-row">
+      <textarea id="t-desc" placeholder="Description"></textarea>
+    </div>
+    <div class="form-row">
+      <select id="t-assignee">
+        <option value="">Unassigned</option>
+        <option value="anna">Anna</option>
+        <option value="mike">Mike</option>
+        <option value="sam">Sam</option>
+      </select>
+      <select id="t-priority">
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+        <option value="High">High</option>
+        <option value="Critical">Critical</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <input id="t-target" type="date" />
+      <input id="t-due" type="date" />
+    </div>
+    <div class="form-row">
+      <input id="t-tags" placeholder="Tags comma separated" />
+      <input id="t-related" placeholder="Related task id" />
+    </div>
+
+    <div class="footer">
+      <button class="secondary" id="btn-cancel">Cancel</button>
+      <button id="btn-save">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quick edit panel -->
+<div class="quick-edit" id="quick-edit">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <strong id="qe-title">Task</strong>
+    <div class="small" id="qe-id">T-000</div>
+  </div>
+  <div class="muted" style="margin-top:8px" id="qe-desc">Description</div>
+  <div style="margin-top:10px" class="flex">
+    <div><div class="avatar" id="qe-avatar"></div></div>
+    <div style="flex:1">
+      <div class="small" id="qe-assignee">Assignee</div>
+      <div class="small" id="qe-dates">Due: —</div>
+    </div>
+  </div>
+  <div style="margin-top:10px" class="footer">
+    <button class="secondary" id="qe-close">Close</button>
+    <button id="qe-edit">Edit</button>
+  </div>
+</div>
+
+<script>
+  // Simple in-memory store
+  let tasks = [];
+  let idCounter = 1000;
+
+  const modal = document.getElementById('modal-backdrop');
+  const btnCreate = document.getElementById('btn-create');
+  const btnCancel = document.getElementById('btn-cancel');
+  const btnSave = document.getElementById('btn-save');
+  const viewKanban = document.getElementById('view-kanban');
+  const viewList = document.getElementById('view-list');
+  const tabKanban = document.getElementById('tab-kanban');
+  const tabList = document.getElementById('tab-list');
+  const tableBody = document.querySelector('#task-table tbody');
+  const kanbanBoard = document.getElementById('kanban-board');
+  const quickEdit = document.getElementById('quick-edit');
+
+  function openModal(){ modal.style.display='flex'; }
+  function closeModal(){ modal.style.display='none'; clearForm(); }
+
+  btnCreate.addEventListener('click', openModal);
+  btnCancel.addEventListener('click', closeModal);
+
+  tabKanban.addEventListener('click', ()=>{ viewKanban.style.display='flex'; viewList.style.display='none'; });
+  tabList.addEventListener('click', ()=>{ viewKanban.style.display='none'; viewList.style.display='block'; });
+
+  function clearForm(){
+    document.getElementById('t-title').value='';
+    document.getElementById('t-desc').value='';
+    document.getElementById('t-assignee').value='';
+    document.getElementById('t-priority').value='Medium';
+    document.getElementById('t-target').value='';
+    document.getElementById('t-due').value='';
+    document.getElementById('t-tags').value='';
+    document.getElementById('t-related').value='';
+  }
+
+  btnSave.addEventListener('click', ()=>{
+    const title = document.getElementById('t-title').value.trim();
+    if(!title) { alert('Please enter a title'); return; }
+    const task = {
+      id: 'T-' + (++idCounter),
+      title,
+      description: document.getElementById('t-desc').value,
+      assignee: document.getElementById('t-assignee').value || null,
+      priority: document.getElementById('t-priority').value,
+      targetDate: document.getElementById('t-target').value || null,
+      dueDate: document.getElementById('t-due').value || null,
+      status: 'Backlog',
+      tags: (document.getElementById('t-tags').value || '').split(',').map(s=>s.trim()).filter(Boolean),
+      relatedTasks: (document.getElementById('t-related').value || '').split(',').map(s=>s.trim()).filter(Boolean),
+      createdAt: new Date().toISOString()
+    };
+    tasks.push(task);
+    renderAll();
+    closeModal();
+  });
+
+  function renderAll(){
+    renderKanban();
+    renderList();
+  }
+
+  function renderList(){
+    tableBody.innerHTML='';
+    tasks.forEach(t=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${t.title}</td><td>${t.assignee||'—'}</td><td>${t.status}</td><td>${t.dueDate||'—'}</td><td>${t.priority}</td>`;
+      tr.addEventListener('click', ()=>openQuickEdit(t.id));
+      tableBody.appendChild(tr);
+    });
+  }
+
+  function renderKanban(){
+    // clear columns
+    document.querySelectorAll('.col').forEach(col=>{
+      col.querySelectorAll('.card').forEach(c=>c.remove());
+    });
+    tasks.forEach(t=>{
+      const col = document.querySelector(`.col[data-status="${t.status}"]`);
+      if(!col) return;
+      const card = document.createElement('div');
+      card.className='card';
+      card.draggable = true;
+      card.dataset.id = t.id;
+      card.innerHTML = `
+        <div class="meta"><div class="small">${t.priority}</div><div class="small">${t.dueDate||''}</div></div>
+        <div class="title">${t.title}</div>
+        <div class="small">${t.assignee||'Unassigned'}</div>
+      `;
+      card.addEventListener('dragstart', onDragStart);
+      card.addEventListener('click', ()=>openQuickEdit(t.id));
+      col.appendChild(card);
+    });
+  }
+
+  // Drag and drop
+  let draggedId = null;
+  function onDragStart(e){
+    draggedId = e.currentTarget.dataset.id;
+    e.dataTransfer.setData('text/plain', draggedId);
+  }
+  document.querySelectorAll('.col').forEach(col=>{
+    col.addEventListener('dragover', e=>{ e.preventDefault(); col.style.background='#eef2ff'; });
+    col.addEventListener('dragleave', e=>{ col.style.background=''; });
+    col.addEventListener('drop', e=>{
+      e.preventDefault();
+      col.style.background='';
+      const id = e.dataTransfer.getData('text/plain');
+      const t = tasks.find(x=>x.id===id);
+      if(t){
+        t.status = col.dataset.status;
+        renderAll();
+      }
+    });
+  });
+
+  // Quick edit
+  function openQuickEdit(id){
+    const t = tasks.find(x=>x.id===id);
+    if(!t) return;
+    document.getElementById('qe-title').textContent = t.title;
+    document.getElementById('qe-id').textContent = t.id;
+    document.getElementById('qe-desc').textContent = t.description || '—';
+    document.getElementById('qe-assignee').textContent = t.assignee || 'Unassigned';
+    document.getElementById('qe-dates').textContent = 'Due: ' + (t.dueDate || '—');
+    quickEdit.style.display='block';
+    // position near top-right
+    quickEdit.style.top = '84px';
+    quickEdit.style.right = '24px';
+    // attach edit handler
+    document.getElementById('qe-close').onclick = ()=> quickEdit.style.display='none';
+    document.getElementById('qe-edit').onclick = ()=> {
+      quickEdit.style.display='none';
+      // open modal prefilled
+      openModal();
+      document.getElementById('t-title').value = t.title;
+      document.getElementById('t-desc').value = t.description;
+      document.getElementById('t-assignee').value = t.assignee || '';
+      document.getElementById('t-priority').value = t.priority;
+      document.getElementById('t-target').value = t.targetDate || '';
+      document.getElementById('t-due').value = t.dueDate || '';
+      document.getElementById('t-tags').value = (t.tags||[]).join(',');
+      document.getElementById('t-related').value = (t.relatedTasks||[]).join(',');
+      // override save to update
+      btnSave.onclick = function updateSave(){
+        t.title = document.getElementById('t-title').value;
+        t.description = document.getElementById('t-desc').value;
+        t.assignee = document.getElementById('t-assignee').value || null;
+        t.priority = document.getElementById('t-priority').value;
+        t.targetDate = document.getElementById('t-target').value || null;
+        t.dueDate = document.getElementById('t-due').value || null;
+        t.tags = (document.getElementById('t-tags').value || '').split(',').map(s=>s.trim()).filter(Boolean);
+        t.relatedTasks = (document.getElementById('t-related').value || '').split(',').map(s=>s.trim()).filter(Boolean);
+        renderAll();
+        closeModal();
+        // restore default handler
+        btnSave.onclick = defaultSaveHandler;
+      };
+    };
+  }
+
+  // default save handler reference
+  const defaultSaveHandler = btnSave.onclick;
+
+  // seed sample tasks
+  tasks.push({
+    id:'T-1001', title:'Design landing hero', description:'Create hero section', assignee:'Anna', priority:'High', targetDate:'2026-05-10', dueDate:'2026-05-12', status:'Backlog', tags:['design']
+  });
+  tasks.push({
+    id:'T-1002', title:'API auth endpoints', description:'Add JWT login', assignee:'Mike', priority:'Critical', targetDate:'2026-05-05', dueDate:'2026-05-08', status:'In Progress', tags:['backend']
+  });
+  tasks.push({
+    id:'T-1003', title:'QA smoke tests', description:'Basic smoke tests', assignee:'Sam', priority:'Medium', targetDate:'2026-05-11', dueDate:'2026-05-14', status:'To Do', tags:['qa']
+  });
+
+  renderAll();
+</script>
+</body>
+</html>

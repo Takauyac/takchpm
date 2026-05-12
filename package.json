@@ -1,0 +1,19 @@
+{
+  "name": "takchpm",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"pnpm --filter api dev\" \"pnpm --filter web dev\"",
+    "start:api": "pnpm --filter api start",
+    "start:web": "pnpm --filter web preview",
+    "build": "pnpm --filter web build && pnpm --filter api build",
+    "lint": "eslint . --ext .js,.ts,.tsx,.jsx"
+  },
+  "devDependencies": {
+    "concurrently": "^8.0.0",
+    "pnpm": "^8.0.0",
+    "eslint": "^8.0.0"
+  }
+}
